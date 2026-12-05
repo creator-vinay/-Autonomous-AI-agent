@@ -1,0 +1,98 @@
+MODULE 12 - Streamlit UI, LIVE run by the user (2026-12-05, run ee8c7434)
+=======================================================================
+`streamlit run app.py`, real Gemini + real DDGS search. Goal typed by the user:
+"Provide me the detail ko SSC SCL 2026"  (the planner read "SCL" as "SSC CGL"; visible in the
+report's Objective line). Result: 3/3 tasks completed, 17.7 s, 2 tool calls, 3 Gemini requests.
+Plan: T1, T2 web_search -> T3 'none' (Gemini analysis of T1+T2 results only).
+
+Checked afterwards from the downloaded report-ee8c7434.json:
+- the analysis cites sources [4], [5], [2], [7], [6], [10]: all are URLs the search returned
+- unverified numbers: none; unverified links: none
+- report .md, .json and the run log contain no API key value and no key-shaped string
+UI behaviour seen in the user's screenshots: success banner, metrics, Report/Trace/Events tabs,
+both download buttons worked; "hi" was rejected with "Goal is too short" (no API call).
+Bug seen: the "hi" error was shown ABOVE the previous run's report -> fixed (Run clears the
+previous result), regression test test_new_run_clears_the_previous_result (mutation-checked).
+
+The downloaded report (unchanged):
+-----------------------------------------------------------------------
+# Research report
+
+**Goal:** Provide me the detail ko SSC SCL 2026  
+**Objective:** Provide detailed information about SSC CGL 2026.  
+**Outcome:** Complete: every planned task finished (3/3 completed)  
+**Run:** ee8c7434, 2026-12-05 04:29 UTC
+
+## Answer
+
+### T3: Synthesize the findings on SSC CGL 2026 into a comprehensive overview.
+
+*Written by Gemini using only the results of T1, T2.*
+
+> Here is the comprehensive overview of SSC CGL 2026 based on the provided evidence:
+>
+> * **Notification & Vacancies:** The SSC CGL 2026 notification was released on May 21, 2026, for a total of 12,256 vacancies [https://prepgrind.com/ssc-cgl/notification]. The official SSC Exam Calendar 2026–27 was released on January 9, 2026 [https://oswaalbooks.com/pages/ssc-exam-dates-2026].
+> * **Dates & Schedule:** The Tier 2 exam is tentatively expected to be conducted in December 2026 or January 2027 [https://www.pw.live/ssc/exams/ssc-cgl-2026-exam]. 
+> * **Eligibility:** Eligibility criteria cover age limits, educational qualifications (graduates), nationality conditions, and post-wise requirements, alongside category-wise age relaxations [https://www.pw.live/ssc/exams/ssc-cgl-eligibility-criteria]. 
+> * **Syllabus & Exam Pattern:** The exam includes Tier 1 and Tier 2 stages [https://www.adda247.com/jobs/ssc-cgl-syllabus-and-exam-pattern-2026/]. Tier 1 consists of 100 objective questions for 200 marks across General Intelligence and other topics, with a duration of 60 minutes [https://studyroadmap.in/exams/ssc-cgl/]. Tier 2 includes Papers I, II, and III with specific subject-wise topics, marks distribution, and sectional timings [https://www.adda247.com/jobs/ssc-cgl-syllabus-and-exam-pattern-2026/].
+>
+> *Missing Information:* Specific detailed breakdowns for every single subject topic in Tier 2 and exact age limit numeric boundaries are not explicitly detailed in the provided snippets.
+
+Sources cited: [4], [5], [2], [7], [6], [10]
+
+## Evidence
+
+### T1: Search for official SSC CGL 2026 notification details and important dates.
+
+Query: "SSC CGL 2026 notification exam dates details"
+
+- [1] **Examination Calendar\| Staff Selection Commission \| GoI**: Mar 16, 2026 · TENTATIVE CALENDAR OF EXAMINATIONS FOR THE YEAR 2026-2027 This is Official Website of Staff Selection Commission.
+- [2] **SSC CGL 2026 Notification, 12256 Vacancies, Answer Key Out ...SSC CGL Tier 2 Exam Date 2026, Check Tier 2 Exam ... - Adda247“GOVERNMENT STRIVES TO HAVE A WORKFORCE WHICH REFLECTS GENDER ...SSC CGL ...**: Jun 22, 2026 · SSC CGL Notification 2026 PDF Out at @ssc.gov.in for 12,256 vacancies. Check apply online link, last date, Tier 1 exam date, eligibility, syllabus, salary, exam pattern, vacancy and latest SSC CGL updates here. Nov 3, 2026 · SSC CGL Tier 2 Exam Date 2026, Check Tier 2 Exam Schedule...
+- [3] **SSC CGL Tier 2 Exam Date 2026, Check Tier 2 Exam ... - Adda247**: Nov 3, 2026 · SSC CGL Tier 2 Exam Date 2026, Check Tier 2 Exam Schedule and Shift Timings The SSC CGL Tier 2 Exam 2026 is tentatively expected to be conducted in December 2026 or January 2027. Candidates who qualify for Tier 1 can check the expected Mains schedule, shift timings, exam pattern, re...
+- [4] **SSC CGL Notification 2026 – 12,256 Vacancies, Dates**: SSC CGL 2026 notification released 21 May for 12,256 vacancies. Check application dates, eligibility, exam pattern changes & free PDF. Updated daily.
+- [5] **SSC Exam Dates 2026 – CGL Calendar, Registration ...**: Jan 9, 2026 · The SSC Exam Calendar 2026–27 was officially released by the Staff Selection Commission on 9 January 2026, covering all major SSC exams from May 2026 to March 2027. This is the most important document for aspirants planning to appear in multiple SSC exams simultaneously, as it outli...
+
+### T2: Search for SSC CGL 2026 eligibility criteria and syllabus.
+
+Query: "SSC CGL 2026 eligibility criteria syllabus pattern"
+
+- [6] **SSC CGL Syllabus 2026: Tier 1 and Tier 2 Topics, Exam Pattern ...SSC CGL Eligibility Criteria 2026, Age Limit, Qualification ...SSC CGL 2026: Eligibility, Syllabus, Salary & Selection ProcessSSC CG...**: Oct 28, 2026 · SSC CGL Syllabus 2026: Tier 1 and Tier 2 Topics, Exam Pattern, PDF Download Check the SSC CGL Syllabus 2026 and updated exam pattern for Tier 1 and Tier 2, including Papers I, II, and III. Find subject-wise topics, marks distribution, and sectional timing details for both stages in...
+- [7] **SSC CGL Eligibility Criteria 2026, Age Limit, Qualification ...SSC CGL 2026: Eligibility, Syllabus, Salary & Selection ProcessSSC CGL 2026: Eligibility, Pattern & Syllabus \| PASSC CGL 2026: Syllabu...**: Nov 3, 2026 · SSC CGL Eligibility Criteria 2026 covers detailed age limits, educational qualifications, nationality conditions, and post-wise requirements. Candidates must carefully check category-wise age relaxation and specific qualifications before applying online. Complete SSC CGL guide — eli...
+- [8] **SSC CGL 2026: Eligibility, Syllabus, Salary & Selection Process**: Complete SSC CGL guide — eligibility, age limit, exam pattern, salary, posts, and how to apply. Everything graduates need to know about SSC CGL.
+- [9] **SSC CGL 2026: Eligibility, Pattern & Syllabus \| PA**: May 31, 2026 · SSC CGL official-source-backed eligibility, exam pattern, syllabus, selection process, cadence, and comparable exams.
+- [10] **SSC CGL 2026: Syllabus, Exam Pattern & Eligibility**: Jul 28, 2026 · SSC CGL 2026: syllabus, exam pattern, eligibility and key dates. Tier-I: 100 objective questions in 60 minutes for 200 marks across General Intelligence &…
+
+## Gaps and limitations
+
+- Every planned task completed.
+- Evidence comes from search-result snippets; the full pages were not read.
+- Search results depend on the search engines at run time and can differ between runs.
+- Analysis text is written by Gemini from the evidence only; numbers and links that are not in the evidence are flagged under the analysis.
+
+## How the agent worked
+
+| Task | Tool | Status | Attempts | Time | Result |
+|---|---|---|---|---|---|
+| T1 | web_search | completed | 1 | 4.5s | 5 result(s): ssc.gov.in, pw.live, adda247.com, prepgrind.com, oswaalbooks.com |
+| T2 | web_search | completed | 1 | 5.1s | 5 result(s): adda247.com, pw.live, ssceducation.com, papersadda.com, studyroadmap.in |
+| T3 | none | completed | 1 | 4.0s | Here is the comprehensive overview of SSC CGL 2026 based on the provided evidence: \* \*\*Notification & Vacancies:\*\* The SSC CGL 2026 notification was released on May 21, 2026, for a total of 12,256 ... |
+
+## Sources
+
+- [1] Examination Calendar\| Staff Selection Commission \| GoI. <https://ssc.gov.in/for-candidates/examination-calendar> (found by T1)
+- [2] SSC CGL 2026 Notification, 12256 Vacancies, Answer Key Out ...SSC CGL Tier 2 Exam Date 2026, Check Tier 2 Exam ... - Adda247“GOVERNMENT STRIVES TO HAVE A WORKFORCE WHICH REFLECTS GENDER ...SSC CGL .... <https://www.pw.live/ssc/exams/ssc-cgl-2026-exam> (found by T1, used in the answer)
+- [3] SSC CGL Tier 2 Exam Date 2026, Check Tier 2 Exam ... - Adda247. <https://www.adda247.com/exams/ssc/ssc-cgl-exam-date-2026-out/> (found by T1)
+- [4] SSC CGL Notification 2026 – 12,256 Vacancies, Dates. <https://prepgrind.com/ssc-cgl/notification> (found by T1, used in the answer)
+- [5] SSC Exam Dates 2026 – CGL Calendar, Registration .... <https://oswaalbooks.com/pages/ssc-exam-dates-2026> (found by T1, used in the answer)
+- [6] SSC CGL Syllabus 2026: Tier 1 and Tier 2 Topics, Exam Pattern ...SSC CGL Eligibility Criteria 2026, Age Limit, Qualification ...SSC CGL 2026: Eligibility, Syllabus, Salary & Selection ProcessSSC CG.... <https://www.adda247.com/jobs/ssc-cgl-syllabus-and-exam-pattern-2026/> (found by T2, used in the answer)
+- [7] SSC CGL Eligibility Criteria 2026, Age Limit, Qualification ...SSC CGL 2026: Eligibility, Syllabus, Salary & Selection ProcessSSC CGL 2026: Eligibility, Pattern & Syllabus \| PASSC CGL 2026: Syllabu.... <https://www.pw.live/ssc/exams/ssc-cgl-eligibility-criteria> (found by T2, used in the answer)
+- [8] SSC CGL 2026: Eligibility, Syllabus, Salary & Selection Process. <https://www.ssceducation.com/exams/ssc-cgl> (found by T2)
+- [9] SSC CGL 2026: Eligibility, Pattern & Syllabus \| PA. <https://papersadda.com/exams/ssc-cgl/> (found by T2)
+- [10] SSC CGL 2026: Syllabus, Exam Pattern & Eligibility. <https://studyroadmap.in/exams/ssc-cgl/> (found by T2, used in the answer)
+
+## Run details
+
+- Planner model: gemini-3.5-flash-lite
+- Usage: 17.7s, 2 tool calls, 3 Gemini requests (incl. planning and retries); limits: {'max_seconds': 300, 'max_tool_calls': 20, 'max_llm_requests': 15}
+- Log file: logs/run-20261205-042911-ee8c7434.jsonl
+- This report was assembled from the run's trace by code; no extra LLM call was made.

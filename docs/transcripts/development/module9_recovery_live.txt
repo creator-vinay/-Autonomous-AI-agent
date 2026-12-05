@@ -1,0 +1,63 @@
+# REAL run, 2026-12-05: python scripts/demo_recovery.py (real DDGS searches, 0 Gemini calls).
+# "[INDUCED]" marks the one failure injected on purpose (scenario 1). Every other failure and
+# every search result below is real. (In this run each "Plan created" line printed just before
+# its scenario heading; the script was fixed afterwards to print it after the heading.)
+
+SCENARIO 1: induced timeout on attempt 1 -> retry_same -> real search
+  [live] T1 RUNNING (attempt 1): Search: solar energy capacity 2025
+  [live] T1 web_search('solar energy capacity 2025') -> FAILED SearchTimeoutError: [INDUCED] simulated search timeout [0.0s]
+  [live] T1 attempt 1 failed with SearchTimeoutError: [INDUCED] simulated search timeout -> recovery: retry_same (same query after 2s)
+  [live] T1 RUNNING (attempt 2): Search: solar energy capacity 2025
+  [live] T1 web_search('solar energy capacity 2025') -> ok [2.4s]
+  [live] T1 COMPLETED: 5 result(s): seia.org, solardataatlas.com, docs.nlr.gov, irena.org
+  [COMPLETED] T1 web_search
+              recovery: attempt 1 SearchTimeoutError -> retry_same (same query after 2s) [recovered]
+              result  : 5 result(s): seia.org, solardataatlas.com, docs.nlr.gov, irena.org (4.4s, 2 attempt(s))
+
+SCENARIO 2: query too long (real InvalidQueryError) -> revise_input -> real search
+  [live] T1 RUNNING (attempt 1): Search: renewable energy capacity growth statist
+  [live] T1 web_search('renewable energy capacity growth statistics worldwide latest report ... (424 chars)') -> FAILED InvalidQueryError: search query is too long (...
+  [live] T1 attempt 1 failed with InvalidQueryError: search query is too long (424 > 300 chars) -> recovery: revise_input (new query: 'renewable energy capacity growth worldwide capacity')
+  [live] T1 RUNNING (attempt 2): Search: renewable energy capacity growth statist
+  [live] T1 web_search('renewable energy capacity growth worldwide capacity') -> ok [4.3s]
+  [live] T1 COMPLETED: 5 result(s): globalelectricity.org, irena.org, iea.org, axis-intelligence.com
+  [COMPLETED] T1 web_search
+              recovery: attempt 1 InvalidQueryError -> revise_input (new query: 'renewable energy capacity growth worldwide capacity') [recovered]
+              result  : 5 result(s): globalelectricity.org, irena.org, iea.org, axis-intelligence.com (4.4s, 2 attempt(s))
+
+SCENARIO 3: nonsense query -> retry -> revised query -> give up; T2 skipped, nothing guessed
+  [live] T1 RUNNING (attempt 1): Search: xqzvjw kplmnrt zzqqyy vbnmw 9981723
+  [live] T1 web_search('xqzvjw kplmnrt zzqqyy vbnmw 9981723') -> FAILED NoResultsError: no results found (the query may be too narrow, or engines refused the request) [4.7s]
+  [live] T1 attempt 1 failed with NoResultsError: ... -> recovery: retry_same (same query after 2s)
+  [live] T1 RUNNING (attempt 2): Search: xqzvjw kplmnrt zzqqyy vbnmw 9981723
+  [live] T1 web_search('xqzvjw kplmnrt zzqqyy vbnmw 9981723') -> FAILED NoResultsError: ... [4.5s]
+  [live] T1 attempt 2 failed with NoResultsError: ... -> recovery: revise_input (new query: 'xqzvjw kplmnrt zzqqyy vbnmw')
+  [live] T1 RUNNING (attempt 3): Search: xqzvjw kplmnrt zzqqyy vbnmw 9981723
+  [live] T1 web_search('xqzvjw kplmnrt zzqqyy vbnmw') -> FAILED NoResultsError: ... [4.8s]
+  [live] T1 FAILED: NoResultsError: no results found (the query may be too narrow, or engines refused the request)
+  [live] T2 SKIPPED: dependency T1 did not complete
+  PROGRESS   : 0/2 completed, 1 failed, 1 skipped
+  [FAILED   ] T1 web_search
+              recovery: attempt 1 NoResultsError -> retry_same (same query after 2s) [not recovered]
+              recovery: attempt 2 NoResultsError -> revise_input (new query: 'xqzvjw kplmnrt zzqqyy vbnmw') [not recovered]
+              reason  : NoResultsError: no results found (...) (20.1s, 3 attempt(s))
+  [SKIPPED  ] T2 calculator after: T1
+              reason  : dependency T1 did not complete
+
+
+# SECOND REAL run (user's machine, same day). Scenario 1 shows a REAL NoResultsError on the
+# retry after the induced timeout, handled by revise_input; the task still completed.
+
+  [live] T1 RUNNING (attempt 1): Search: solar energy capacity 2025
+  [live] T1 web_search('solar energy capacity 2025') -> FAILED SearchTimeoutError: [INDUCED] simulated search timeout [0.0s]
+  [live] T1 attempt 1 failed with SearchTimeoutError: [INDUCED] simulated search timeout -> recovery: retry_same (same query after 2s)
+  [live] T1 RUNNING (attempt 2): Search: solar energy capacity 2025
+  [live] T1 web_search('solar energy capacity 2025') -> FAILED NoResultsError: no results found (the query may be too narrow, or engines refused the request) [4.7s]
+  [live] T1 attempt 2 failed with NoResultsError: no results found (...) -> recovery: revise_input (new query: 'solar energy capacity')
+  [live] T1 RUNNING (attempt 3): Search: solar energy capacity 2025
+  [live] T1 web_search('solar energy capacity') -> ok [2.6s]
+  [live] T1 COMPLETED: 5 result(s): ourworldindata.org, iea.org, globalelectricity.org, cleanenergybusinesscouncil.com, axis-intelligence.com
+  [COMPLETED] T1 web_search
+              recovery: attempt 1 SearchTimeoutError -> retry_same (same query after 2s) [recovered]
+              recovery: attempt 2 NoResultsError -> revise_input (new query: 'solar energy capacity') [recovered]
+              result  : 5 result(s): ... (13.3s, 3 attempt(s))

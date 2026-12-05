@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .title { font-size: 14.5px; font-weight: bold; fill: #1f2328; }
+      .text { font-size: 12.5px; fill: #1f2328; }
+      .small { font-size: 11.5px; fill: #444; }
+      .label { font-size: 11.5px; fill: #444; font-style: italic; }
+      .edge { stroke: #444; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="900" fill="#ffffff"/>
+  <text x="600" y="38" text-anchor="middle" style="font-size: 20px; font-weight: bold; fill: #1f2328;">Agentic Research Assistant: components and control flow</text>
+
+  <!-- ===================== main flow (left column) ===================== -->
+  <rect x="40" y="62" width="500" height="72" rx="8" fill="#e8f0fe" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="56" y="84" class="title">User goal → interfaces</text>
+  <text x="56" y="104" class="text">CLI: python -m agent.runner [--inject-failure] "goal"</text>
+  <text x="56" y="122" class="text">Web UI: streamlit run app.py (the agent runs in a background thread)</text>
+
+  <rect x="40" y="168" width="500" height="58" rx="8" fill="#f3eefc" stroke="#6b4fa0" stroke-width="1.5"/>
+  <text x="56" y="190" class="title">run_agent(): agent/runner.py</text>
+  <text x="56" y="210" class="text">One entry point: plan → execute → report. One JSON log file per run.</text>
+
+  <rect x="40" y="260" width="500" height="104" rx="8" fill="#f3eefc" stroke="#6b4fa0" stroke-width="1.5"/>
+  <text x="56" y="282" class="title">Planner: agent/planner.py (Gemini, structured output)</text>
+  <text x="56" y="302" class="text">1. Check the goal (length, in scope) before any API call</text>
+  <text x="56" y="320" class="text">2. GoalAnalysis + ExecutionPlan as validated Pydantic models (max 8 tasks)</text>
+  <text x="56" y="338" class="text">3. Rules R1–R5, dependency and cycle checks</text>
+  <text x="56" y="356" class="text">4. Invalid output → one correction request with the exact errors</text>
+
+  <rect x="40" y="398" width="500" height="58" rx="8" fill="#e8f0fe" stroke="#4a6fa5" stroke-width="1.5"/>
+  <text x="56" y="420" class="title">Visible planning trace</text>
+  <text x="56" y="440" class="text">The full plan (all tasks PENDING) is shown before any task runs (CLI + UI).</text>
+
+  <rect x="40" y="490" width="500" height="134" rx="8" fill="#f3eefc" stroke="#6b4fa0" stroke-width="1.5"/>
+  <text x="56" y="514" class="title">Orchestrator loop: agent/orchestrator.py</text>
+  <text x="56" y="536" class="text">• Next task whose dependencies have finished (plan order, one per round)</text>
+  <text x="56" y="554" class="text">• Budget check first: time · tool calls · Gemini requests · Stop button</text>
+  <text x="56" y="572" class="text">• Run the tool and record every attempt in the ExecutionTrace</text>
+  <text x="56" y="590" class="text">• Some evidence missing → continue and say so; none → task SKIPPED</text>
+  <text x="56" y="608" class="text">• Failed attempt → recovery policy</text>
+
+  <rect x="170" y="664" width="370" height="88" rx="8" fill="#f3eefc" stroke="#6b4fa0" stroke-width="1.5"/>
+  <text x="186" y="686" class="title">Recovery policy: agent/recovery.py</text>
+  <text x="186" y="706" class="text">Temporary error → retry same input (2 s, then 4 s)</text>
+  <text x="186" y="724" class="text">No results / bad query → revised, simpler query</text>
+  <text x="186" y="742" class="text">Math or missing data → no retry. Max 3 attempts.</text>
+
+  <rect x="40" y="790" width="500" height="80" rx="8" fill="#fdf0e6" stroke="#b5651d" stroke-width="1.5"/>
+  <text x="56" y="812" class="title">Report builder: agent/report.py (no LLM call)</text>
+  <text x="56" y="832" class="text">Markdown + JSON: answer, figures with exact quotes, numbered real</text>
+  <text x="56" y="850" class="text">sources, gaps and caveats. Shown in the CLI / UI, downloadable.</text>
+
+  <!-- main flow arrows -->
+  <line x1="290" y1="134" x2="290" y2="166" class="edge"/>
+  <line x1="290" y1="226" x2="290" y2="258" class="edge"/>
+  <line x1="290" y1="364" x2="290" y2="396" class="edge"/>
+  <line x1="290" y1="456" x2="290" y2="488" class="edge"/>
+  <line x1="330" y1="624" x2="330" y2="662" class="edge"/>
+  <text x="338" y="648" class="label">failed attempt</text>
+  <line x1="480" y1="664" x2="480" y2="626" class="edge"/>
+  <text x="488" y="648" class="label">retry</text>
+  <path d="M100,624 V788" class="edge"/>
+  <text x="108" y="700" class="label">all tasks</text>
+  <text x="108" y="715" class="label">finished</text>
+  <text x="108" y="730" class="label">or stopped</text>
+
+  <!-- ===================== tools (middle column) ===================== -->
+  <rect x="590" y="490" width="300" height="384" rx="10" fill="#f6fbf7" stroke="#3f7d52" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="606" y="512" class="title">Tools: run(input) → ToolResult</text>
+
+  <rect x="604" y="524" width="272" height="102" rx="6" fill="#e8f5ec" stroke="#3f7d52"/>
+  <text x="616" y="545" class="title">web_search: search_tool.py</text>
+  <text x="616" y="564" class="text">DDGS metasearch on the live web</text>
+  <text x="616" y="582" class="text">≤ 5 results, http(s) only, deduplicated</text>
+  <text x="616" y="600" class="text">Typed errors: timeout, rate limit,</text>
+  <text x="616" y="616" class="text">no results, invalid query</text>
+
+  <rect x="604" y="636" width="272" height="122" rx="6" fill="#e8f5ec" stroke="#3f7d52"/>
+  <text x="616" y="657" class="title">calculator: calculator.py</text>
+  <text x="616" y="676" class="text">AST whitelist, never eval()</text>
+  <text x="616" y="694" class="text">Numbers from the evidence: Gemini</text>
+  <text x="616" y="712" class="text">picks figures, Python checks each</text>
+  <text x="616" y="730" class="text">quote is in a real search snippet</text>
+  <text x="616" y="748" class="small">(calculation_builder.py)</text>
+
+  <rect x="604" y="768" width="272" height="100" rx="6" fill="#e8f5ec" stroke="#3f7d52"/>
+  <text x="616" y="789" class="title">analysis (tool "none")</text>
+  <text x="616" y="808" class="text">Gemini reads earlier results only</text>
+  <text x="616" y="826" class="text">and must cite their URLs; the report</text>
+  <text x="616" y="844" class="text">flags numbers and links that are</text>
+  <text x="616" y="860" class="text">not in the evidence</text>
+
+  <line x1="540" y1="545" x2="588" y2="545" class="edge"/>
+  <text x="546" y="538" class="label">call</text>
+
+  <!-- ===================== services (right column) ===================== -->
+  <rect x="930" y="260" width="240" height="122" rx="8" fill="#fff4e5" stroke="#b7791f" stroke-width="1.5"/>
+  <text x="944" y="282" class="title">GeminiClient: llm_client.py</text>
+  <text x="944" y="302" class="text">google-genai SDK</text>
+  <text x="944" y="320" class="text">Retries 5xx / timeouts (2 s, 4 s)</text>
+  <text x="944" y="338" class="text">Daily quota used up → fallback</text>
+  <text x="944" y="356" class="text">model (logged, never silent)</text>
+  <text x="944" y="374" class="text">Counts every request</text>
+
+  <line x1="540" y1="312" x2="928" y2="312" class="edge"/>
+  <text x="700" y="304" class="label">plan request</text>
+  <path d="M876,818 H906 V372 H928" class="edge"/>
+  <path d="M876,697 H906" style="stroke: #444; stroke-width: 1.6; fill: none;"/>
+  <text x="900" y="470" class="label" transform="rotate(-90 900 470)">LLM calls</text>
+
+  <rect x="930" y="490" width="240" height="380" rx="10" fill="#f1f3f5" stroke="#6c757d" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="944" y="512" class="title">Used by every step</text>
+
+  <text x="944" y="540" class="title" style="font-size: 13px;">ExecutionTrace: trace.py</text>
+  <text x="944" y="558" class="text">Status machine + timeline;</text>
+  <text x="944" y="575" class="text">live events → CLI / UI</text>
+
+  <text x="944" y="610" class="title" style="font-size: 13px;">ExecutionBudget: limits.py</text>
+  <text x="944" y="628" class="text">Time, tool calls, Gemini</text>
+  <text x="944" y="645" class="text">requests, Stop (cancel)</text>
+
+  <text x="944" y="680" class="title" style="font-size: 13px;">Run log: logging_setup.py</text>
+  <text x="944" y="698" class="text">JSON lines per run;</text>
+  <text x="944" y="715" class="text">the API key is redacted</text>
+
+  <text x="944" y="750" class="title" style="font-size: 13px;">Sanitizer: sanitize.py</text>
+  <text x="944" y="768" class="text">Secrets removed, long text</text>
+  <text x="944" y="785" class="text">shortened, web text escaped</text>
+
+  <text x="944" y="820" class="title" style="font-size: 13px;">Fault injection</text>
+  <text x="944" y="838" class="text">--inject-failure: first search</text>
+  <text x="944" y="855" class="text">fails on purpose ([INDUCED])</text>
+</svg>

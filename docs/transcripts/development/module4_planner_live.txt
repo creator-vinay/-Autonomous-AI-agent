@@ -1,0 +1,31 @@
+# REAL run (not mocked), 2026-12-05, user's machine. Shows: daily-quota fallback,
+# two real 5xx server errors on the fallback model recovered by bounded backoff (2s, 4s),
+# a valid 3-task plan, and an invalid goal rejected without any API call.
+
+(.venv) % python -m agent.planner "Compare solar and wind energy growth in 2025 and calculate the percentage difference"
+[log] WARNING Gemini attempt 1/3 failed: LLMQuotaExhaustedError (retryable=False)
+[log] WARNING Daily quota used up for gemini-3.6-flash -> switching to fallback model gemini-3.5-flash-lite
+[log] WARNING Gemini attempt 1/3 failed: LLMServerError (retryable=True)
+[log] INFO Retrying Gemini in 2.0s
+[log] WARNING Gemini attempt 2/3 failed: LLMServerError (retryable=True)
+[log] INFO Retrying Gemini in 4.0s
+[log] INFO Gemini call succeeded on attempt 3 (model=gemini-3.5-flash-lite)
+[log] INFO Plan created: 3 tasks, 0 correction(s), model=gemini-3.5-flash-lite
+
+GOAL       : Compare solar and wind energy growth in 2025 and calculate the percentage difference
+OBJECTIVE  : Compare the growth of solar and wind energy in 2025 and calculate the percentage difference between their growth metrics.
+TOPICS     : solar energy growth 2025, wind energy growth 2025, renewable energy capacity statistics
+CALCULATION: needed
+MODEL      : gemini-3.5-flash-lite | corrections: 0
+PLAN:
+  T1 [web_search] after: -        Search for statistics on solar energy growth capacity in 2025.
+      input   : solar energy growth capacity 2025 statistics
+      expects : Data or figures representing solar energy capacity or growth in 2025.
+  T2 [web_search] after: -        Search for statistics on wind energy growth capacity in 2025.
+      input   : wind energy growth capacity 2025 statistics
+      expects : Data or figures representing wind energy capacity or growth in 2025.
+  T3 [calculator] after: T1, T2   Calculate the percentage difference between solar and wind energy growth using the gathered figures.
+      expects : The percentage difference value calculated from the 2025 solar and wind data.
+
+(.venv) % python -m agent.planner "solar"
+FAILED [InvalidGoalError]: Goal is too short. Use at least 3 words / 15 characters, e.g. 'Compare solar and wind energy growth in 2025'.

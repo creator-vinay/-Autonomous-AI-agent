@@ -1,0 +1,25 @@
+# REAL run (not mocked), 2026-12-05. Evidence-grounded calculation builder with live Gemini.
+# Evidence = real snippets from a live DDGS search (SEIA, EIA). 2 Gemini calls.
+# Shows: quota fallback + two real 5xx errors recovered by backoff; figures verified against
+# snippets with source URLs filled from the evidence; and an honest refusal when data is missing.
+# Known limitation visible here: 43.1 GWdc (SEIA) and 70 GW (EIA, likely AC) were combined
+# although DC and AC capacity are not strictly the same unit; Python verifies that numbers are
+# real, not that they are semantically comparable.
+
+=== TASK: Calculate how the 70 GW planned for 2026-2027 compares with the 43.1 GWdc installed in 2025, as a percentage
+[log] WARNING Gemini attempt 1/3 failed: LLMQuotaExhaustedError (retryable=False)
+[log] WARNING Daily quota used up for gemini-3.6-flash -> switching to fallback model gemini-3.5-flash-lite
+[log] WARNING Gemini attempt 1/3 failed: LLMServerError (retryable=True)
+[log] INFO Retrying Gemini in 2.0s
+[log] WARNING Gemini attempt 2/3 failed: LLMServerError (retryable=True)
+[log] INFO Retrying Gemini in 4.0s
+[log] INFO Gemini call succeeded on attempt 3 (model=gemini-3.5-flash-lite)
+MODEL     : gemini-3.5-flash-lite | corrections: 0 []
+FORMULA   : planned_2026_2027 / installed_2025 * 100
+EXPRESSION: 70.0 / 43.1 * 100 = 162.4129930394
+  installed_2025 = 43.1  quote='The US solar industry installed 43.1 gigawatts-direct current (GWdc) of capacity in 2025'  src=https://seia.org/research-resources/solar-market-insight-report-2025-year-in-review/
+  planned_2026_2027 = 70  quote='Almost 70 gigawatts (GW) of new solar generating capacity projects are scheduled to come online in 2026 and 2027'  src=https://www.eia.gov/todayinenergy/detail.php?id=67005
+
+=== TASK: Calculate the percentage difference between US wind and solar capacity installed in 2025
+[log] INFO Gemini call succeeded on attempt 1 (model=gemini-3.5-flash-lite)
+MissingDataError: figures not found in the evidence: The evidence provides the solar capacity installed in 2025 (43.1 GWdc), but does not contain any figures for US wind installations in 2025.

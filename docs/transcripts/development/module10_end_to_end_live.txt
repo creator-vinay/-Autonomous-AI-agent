@@ -1,0 +1,68 @@
+# REAL end-to-end runs, 2026-12-05: python -m agent.runner "<goal>" (real Gemini + real DDGS).
+# Goal: "Compare US solar installations in 2025 with 2024 and calculate the percentage change"
+
+# ---- RUN 1 (before the partial-evidence change) ------------------------------------------
+# T1 (2024 search) failed 3 times with real NoResultsError (retry, then revised query), so the
+# old rule skipped T3 even though T2's SEIA results mention 2025 vs 2024. This run motivated
+# the change: a task now runs if at least one dependency completed (missing ones are noted).
+  [FAILED   ] T1 web_search  input: US solar installations total capacity 2024
+              recovery: attempt 1 NoResultsError -> retry_same (same query after 2s) [not recovered]
+              recovery: attempt 2 NoResultsError -> revise_input (new query: 'US solar installations total capacity') [not recovered]
+  [COMPLETED] T2 web_search  input: US solar installations total capacity 2025
+              result  : 5 result(s): seia.org, pv-magazine-usa.com, pv-magazine.com (4.4s, 1 attempt(s))
+  [SKIPPED  ] T3 calculator  reason: dependency T1 did not complete
+USAGE      : 29.9s, 4 tool calls, 2 Gemini requests incl. planning and retries
+
+# ---- RUN 2 (after the fixes) ---------------------------------------------------------------
+[log] WARNING Gemini attempt 1/3 failed: LLMQuotaExhaustedError (retryable=False)
+[log] WARNING Daily quota used up for gemini-3.6-flash -> switching to fallback model gemini-3.5-flash-lite
+  [live] T1 RUNNING (attempt 1): Find total US solar installations data for the year 2024.
+  [live] T1 web_search('US solar installations total capacity 2024') -> ok [2.2s]
+  [live] T1 COMPLETED: 5 result(s): en.wikipedia.org, seia.org, statbase.org, statista.com
+  [live] T2 RUNNING (attempt 1): Find total US solar installations data for the year 2025.
+  [live] T2 web_search('US solar installations total capacity 2025') -> ok [4.3s]
+  [live] T2 COMPLETED: 5 result(s): seia.org, pv-magazine-usa.com, pv-magazine.com
+  [live] T3 RUNNING (attempt 1): Calculate the percentage change between 2024 and 2025 solar installations.
+  [live] T3 calculator('(43.0 - 50.0) / 50.0 * 100') -> ok [2.7s]
+  [live] T3 COMPLETED: result = -14 from (43.0 - 50.0) / 50.0 * 100
+PROGRESS   : 3/3 completed
+USAGE      : 14.1s, 3 tool calls, 3 Gemini requests incl. planning and retries
+             (limits: max_seconds 300, max_tool_calls 20, max_llm_requests 15)
+LOG CHECK  : 17 JSON lines, API key value present: False, key-shaped strings: False
+# (This run's log lacked run_started/run_finished: under "python -m" the runner logger was
+#  named "__main__". Fixed and verified afterwards with an invalid goal, 0 Gemini calls.)
+# (The figure quotes/URLs behind 43.0 and 50.0 were verified by the grounding validator but
+#  not printed in this run; the trace view now prints them as "figure  :" lines.)
+
+==============================================================================
+RUN 3 - the user's own run (2026-12-05), pasted verbatim from their terminal
+Verified afterwards: log file has 23 valid JSON lines (run_started ... run_finished),
+API key value present: False, key-shaped strings: False.
+3 Gemini requests = 1 quota-exhausted request on gemini-3.6-flash + 1 planning + 1 calculation.
+==============================================================================
+$ python -m agent.runner "Compare US solar installations in 2025 with 2024 and calculate the percentage change"
+[log] WARNING Gemini attempt 1/3 failed: LLMQuotaExhaustedError (retryable=False)
+[log] WARNING Daily quota used up for gemini-3.6-flash -> switching to fallback model gemini-3.5-flash-lite
+  [live] T1 RUNNING (attempt 1): Search for total US solar installations data in 2024.
+[log] WARNING Search failed (NoResultsError) for query 'US solar installations total capacity 2024'
+  [live] T1 web_search('US solar installations total capacity 2024') -> FAILED NoResultsError: no results found (the query may be too narrow, or engines refused the request) [5.5s]
+  [live] T1 attempt 1 failed with NoResultsError: no results found (the query may be too narrow, or engines refused the request) -> recovery: retry_same (same query after 2s)
+  [live] T1 RUNNING (attempt 2): Search for total US solar installations data in 2024.
+  [live] T1 web_search('US solar installations total capacity 2024') -> ok [4.3s]
+  [live] T1 COMPLETED: 5 result(s): en.wikipedia.org, seia.org, statbase.org, statista.com
+  [live] T2 RUNNING (attempt 1): Search for total US solar installations data in 2025.
+  [live] T2 web_search('US solar installations total capacity 2025') -> ok [4.1s]
+  [live] T2 COMPLETED: 5 result(s): seia.org, pv-magazine-usa.com, pv-magazine.com
+  [live] T3 RUNNING (attempt 1): Calculate the percentage change between 2024 and 2025 solar installations.
+  [live] T3 calculator('(43.0 - 49.99) / 49.99 * 100') -> ok [4.1s]
+  [live] T3 COMPLETED: result = -13.9828 from (43.0 - 49.99) / 49.99 * 100
+
+  [COMPLETED] T1 ... recovery: attempt 1 NoResultsError -> retry_same (same query after 2s) [recovered]
+  [COMPLETED] T3 calculator after: T1, T2
+              figure  : solar_2024_gw = 49.99 from T1 https://seia.org/research-resources/solar-market-insight-report-2024-year-in-review/ "The US solar industry installed nearly 50 (49.99) GWdc of capacity in 2024"
+              figure  : solar_2025_gw = 43 from T2 https://seia.org/research-resources/solar-market-insight-report-2025-year-in-review/ "The United States adds 43 GW of new solar capacity in 2025"
+              result  : result = -13.9828 from (43.0 - 49.99) / 49.99 * 100 (4.1s, 1 attempt(s))
+
+USAGE      : 24.5s, 4 tool calls, 3 Gemini requests incl. planning and retries
+(plan section shortened here; full output in the conversation)
+Note: 49.99 is GWdc and 43 is "GW" in the snippet; units are not checked automatically (known limitation).

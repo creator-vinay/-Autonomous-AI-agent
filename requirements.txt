@@ -1,0 +1,9 @@
+# Python 3.14 recommended (tested with 3.14.5)
+# Exact versions pinned for reproducibility.
+
+google-genai==3.7.0      # Official Google Gen AI SDK (Gemini)
+ddgs==9.16.1             # DuckDuckGo search (formerly duckduckgo_search)
+pydantic==2.14.4         # Structured data validation
+streamlit==1.68.0        # User interface
+python-dotenv==1.2.4     # Load secrets from .env
+pytest==9.2.0            # Automated testing

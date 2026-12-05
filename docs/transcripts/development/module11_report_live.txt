@@ -1,0 +1,95 @@
+MODULE 11 - evidence-based report, LIVE run by the user (2026-12-05)
+=====================================================================
+Real Gemini (gemini-3.6-flash quota used up -> fallback gemini-3.5-flash-lite, one 5xx retried)
+and real DDGS web search. 4 Gemini requests = 1 quota-exhausted + 2 planning (5xx + retry) + 1 calculation.
+
+What it shows:
+- T3 was SKIPPED with MissingDataError: Gemini judged "nearly 50 gigawatts" (2024) too imprecise
+  to compare with "43 GW" (2025), so the agent did NOT guess a number. The report says so under Gaps.
+- Every source in the report is a URL the search returned (10 sources).
+- Checked afterwards: report .md, .json and the run log contain neither the API key value nor any
+  key-shaped string; the JSON parses; the log's last line has outcome "partial" and both report names.
+- Fix made after this run: the Gaps line was cut at 300 characters ("precise numb..."); the trace
+  now stores up to 1000 characters and the report shows the full reason (test added).
+
+Terminal output (pasted by the user):
+$ python -m agent.runner "Compare US solar installations in 2025 with 2024 and calculate the percentage change"
+[log] WARNING Gemini attempt 1/3 failed: LLMQuotaExhaustedError (retryable=False)
+[log] WARNING Daily quota used up for gemini-3.6-flash -> switching to fallback model gemini-3.5-flash-lite
+[log] WARNING Gemini attempt 1/3 failed: LLMServerError (retryable=True)
+  [live] T1 web_search('US solar installations total GW 2024') -> ok [5.1s]
+  [live] T2 web_search('US solar installations total GW 2025') -> ok [3.6s]
+  [live] T3 calculator('') -> FAILED MissingDataError: figures not found in the evidence: ... [1.6s]
+  [live] T3 SKIPPED: MissingDataError: ...
+PROGRESS   : 2/3 completed, 1 skipped
+USAGE      : 18.3s, 2 tool calls, 4 Gemini requests incl. planning and retries
+REPORT     : reports/report-20261205-041718-1e2938a3.md (+ .json)
+
+The generated report, unchanged (made before the Gaps-length fix):
+---------------------------------------------------------------------
+# Research report
+
+**Goal:** Compare US solar installations in 2025 with 2024 and calculate the percentage change  
+**Objective:** Compare US solar installations in 2025 with 2024 and calculate the percentage change.  
+**Outcome:** Partial: some tasks did not complete (see Gaps) (2/3 completed, 1 skipped)  
+**Run:** 1e2938a3, 2026-12-05 04:17 UTC
+
+## Answer
+
+No calculation or analysis result was produced in this run. The search evidence that was found is listed below; see Gaps for what is missing.
+
+## Evidence
+
+### T1: Find total US solar installations data for the year 2024.
+
+Query: "US solar installations total GW 2024"
+
+- [1] **Solar Market Insight Report 2024 Year in Review - SEIA**: Mar 11, 2025 · Solar accounted for 66% of all new electricity-generating capacity added to the US grid in 2024, as the industry continued experiencing record growth. Domestic module manufacturing capacity grew an unprecedented 190% year-over-year, from just 14.5 GW at the end of 2023 to 42.1 GW a...
+- [2] **Utility-scale U.S. solar electricity generation continues to ...**: Oct 2, 2024 · In August 2024, a total of 107.4 gigawatts (GW) of solar electricity generating capacity was operating in the Lower 48 states compared with 81.9 GW in August 2023, according to our Preliminary Monthly Electric Generator Inventory.
+- [3] **US Solar Market Insight Executive summary 2024 Year in review**: • In 2024, the US solar industry installed nearly 50 gigawatts direct current (GWdc) of capacity, a 21% increase from 2023. This was the second consecutive year of record-breaking capacity. • Solar accounted for 66% of all new electricity-generating capacity added to the US grid in 2024, as the i...
+- [4] **2024 to be a record year for US solar with 32 GW of installations**: Nov 29, 2024 · The US is on track for another record-breaking year for solar, with over 32 gigawatts (GW) of utility-scale installations expected in 2024.
+- [5] **US Solar Installations Cross 11 GW in Q12024: Report**: Jun 10, 2024 · This is an extract from a recent report “US Solar Market Insight” prepared by Wood Mackenzie and SEIA. The US solar industry installed 11.8 GWdc of capacity in the first quarter of 2024, the second-best quarter for the industry, behind the last quarter of 2023. The utility-scale se...
+
+### T2: Find total US solar installations data for the year 2025.
+
+Query: "US solar installations total GW 2025"
+
+- [6] **US solar installations reach 43 GW in 2025 despite slowdown**: Mar 12, 2026 · In total, 11 states set new annual installation records in 2025, and 12 states added over 1 GW of new solar capacity.
+- [7] **Solar Market Insight Report 2025 Year in Review - SEIA**: Mar 9, 2026 · The United States adds 43 GW of new solar capacity in 2025, marking the fifth straight year as top source of new power.
+- [8] **U.S. solar industry adds 43 GW in 2025, leading capacity ...**: Mar 11, 2026 · California came in second with 4.7 GW of capacity additions, while Indiana jumped from its 10th-place showing in 2024 to reach the third spot in the nation for 2025, with 3 GW installed. In total, 11 states set new annual installation records in 2025, and 12 states added over 1 GW ...
+- [9] **REPORT: U.S. Adds 43 GW of New Solar Capacity in 2025 ...**: Mar 10, 2026 · In total, 11 states set new annual installation records in 2025, and 12 states added over 1 GW of new solar capacity. In particular, deployment in Indiana and Utah has skyrocketed, with Indiana deploying nearly 3 GW, up from 1.6 GW in 2024.
+- [10] **U.S. adds 26.5 GW of solar in 2025 as renewables dominate new ...**: Apr 1, 2026 · The U.S. solar industry installed 26,556 MW of new utility-scale capacity over the course of 2025, representing the vast majority of the 36,551 MW in total new builds for the year, said data from the Federal Energy Regulatory Commission. While the annual total dipped slightly compar...
+
+## Gaps and limitations
+
+- T3 (skipped): MissingDataError: figures not found in the evidence: While total US solar installations for 2025 are available (43 GW in E7), the evidence does not contain the total US solar installation figure for 2024. E3 provides the 2024 installation figure as 'nearly 50 gigawatts' rather than a precise numb...
+- Evidence comes from search-result snippets; the full pages were not read.
+- Search results depend on the search engines at run time and can differ between runs.
+
+## How the agent worked
+
+| Task | Tool | Status | Attempts | Time | Result |
+|---|---|---|---|---|---|
+| T1 | web_search | completed | 1 | 5.1s | 5 result(s): seia.org, eia.gov, electrek.co, reglobal.org |
+| T2 | web_search | completed | 1 | 3.6s | 5 result(s): pv-magazine.com, seia.org, pv-magazine-usa.com |
+| T3 | calculator | skipped | 1 | 1.6s | MissingDataError: figures not found in the evidence: While total US solar installations for 2025 are available (43 GW in E7), the evidence does not contain the total US solar installation figure fo... |
+
+## Sources
+
+- [1] Solar Market Insight Report 2024 Year in Review - SEIA. <https://seia.org/research-resources/solar-market-insight-report-2024-year-in-review/> (found by T1)
+- [2] Utility-scale U.S. solar electricity generation continues to .... <https://www.eia.gov/todayinenergy/detail.php?id=63324> (found by T1)
+- [3] US Solar Market Insight Executive summary 2024 Year in review. <https://seia.org/wp-content/uploads/2025/03/USSMI-2024-YIR-ES-Embargoed-with-Watermark.pdf> (found by T1)
+- [4] 2024 to be a record year for US solar with 32 GW of installations. <https://electrek.co/2024/11/29/2024-us-solar-with-record-32-gw-of-installations/> (found by T1)
+- [5] US Solar Installations Cross 11 GW in Q12024: Report. <https://reglobal.org/us-solar-installations-cross-11-gw-in-q12024-report/> (found by T1)
+- [6] US solar installations reach 43 GW in 2025 despite slowdown. <https://www.pv-magazine.com/2026/03/12/us-solar-installations-reach-43-gw-in-2025-despite-slowdown/> (found by T2)
+- [7] Solar Market Insight Report 2025 Year in Review - SEIA. <https://seia.org/research-resources/solar-market-insight-report-2025-year-in-review/> (found by T2)
+- [8] U.S. solar industry adds 43 GW in 2025, leading capacity .... <https://pv-magazine-usa.com/2026/03/11/u-s-solar-industry-adds-43-gw-in-2025-leading-capacity-additions-for-fifth-consecutive-year/> (found by T2)
+- [9] REPORT: U.S. Adds 43 GW of New Solar Capacity in 2025 .... <https://seia.org/news/report-u-s-adds-43-gw-of-new-solar-capacity-in-2025/> (found by T2)
+- [10] U.S. adds 26.5 GW of solar in 2025 as renewables dominate new .... <https://pv-magazine-usa.com/2026/04/01/u-s-adds-26-5-gw-of-solar-in-2025-as-renewables-dominate-new-capacity/> (found by T2)
+
+## Run details
+
+- Planner model: gemini-3.5-flash-lite
+- Usage: 18.3s, 2 tool calls, 4 Gemini requests (incl. planning and retries); limits: {'max_seconds': 300, 'max_tool_calls': 20, 'max_llm_requests': 15}
+- Log file: logs/run-20261205-041700-1e2938a3.jsonl
+- This report was assembled from the run's trace by code; no extra LLM call was made.
